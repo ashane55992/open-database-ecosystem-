@@ -23,6 +23,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
 <button onclick="show('students')">Students</button>
 <button onclick="show('customers')">Customers</button>
 <button onclick="show('inventory')">Inventory</button>
+<button onclick="show('followups')">Clinic Follow-ups</button>
 <button class="secondary" onclick="exportData()">Export backup (JSON)</button>
 </div>
 <div class="card">
@@ -38,7 +39,8 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;bord
 const schemas={
  students:{title:'Students',fields:['name','grade','status'],seed:[{name:'Demo Student A',grade:'5',status:'Enrolled'},{name:'Demo Student B',grade:'7',status:'Waitlisted'}]},
  customers:{title:'Customers',fields:['name','phone','status'],seed:[{name:'Demo Customer A',phone:'555-0100',status:'Active'},{name:'Demo Customer B',phone:'555-0101',status:'Follow up'}]},
- inventory:{title:'Inventory',fields:['item','quantity','status'],seed:[{item:'Demo notebooks',quantity:'40',status:'In stock'},{item:'Demo pencils',quantity:'5',status:'Low stock'}]}
+ inventory:{title:'Inventory',fields:['item','quantity','status'],seed:[{item:'Demo notebooks',quantity:'40',status:'In stock'},{item:'Demo pencils',quantity:'5',status:'Low stock'}]},
+ followups:{title:'Clinic Follow-ups (synthetic demo data only)',fields:['patient','type','due','status'],seed:[{patient:'Demo Patient A',type:'Chronic disease check-in',due:'2026-12-10',status:'Overdue'},{patient:'Demo Patient B',type:'Lab follow-up',due:'2026-12-16',status:'Due soon'},{patient:'Demo Patient C',type:'Referral',due:'2026-12-20',status:'Pending'},{patient:'Demo Patient D',type:'Missed appointment outreach',due:'2026-12-12',status:'Overdue'}]}
 };
 let current='students';
 let data=JSON.parse(localStorage.getItem('ode-data')||'null');

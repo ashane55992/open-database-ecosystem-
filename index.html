@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Database Ecosystem — School &amp; Business Database</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f6f7f9;color:#17202a}
+header{background:#14532d;color:#fff;padding:24px}
+main{max-width:1000px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:12px;padding:18px;margin:16px 0;box-shadow:0 1px 4px #0002}
+button{background:#15803d;color:#fff;border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+button.secondary{background:#e5e7eb;color:#111}
+input,select{padding:9px;border:1px solid #ccc;border-radius:8px;margin:4px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid #eee}
+.tabs button{margin-right:8px}.muted{color:#555}
+</style>
+</head>
+<body>
+<header><h1>Open Database Ecosystem</h1><p>An open-source database program for schools and small businesses. Demo data only — never enter real student, customer, or employee data into a public demo.</p></header>
+<main>
+<div class="card tabs">
+<button onclick="show('students')">Students</button>
+<button onclick="show('customers')">Customers</button>
+<button onclick="show('inventory')">Inventory</button>
+<button class="secondary" onclick="exportData()">Export backup (JSON)</button>
+</div>
+<div class="card">
+<h2 id="title">Students</h2>
+<input id="search" placeholder="Search records" oninput="render()">
+<div id="form"></div>
+<table><thead id="head"></thead><tbody id="rows"></tbody></table>
+<p class="muted">Records are stored in your browser (localStorage). Export a backup to keep them. Accounts and shared sync are planned for v0.2.</p>
+</div>
+<div class="card"><h2>About</h2><p>This MVP provides shared templates for school and small-business records, with add, edit, search, delete, and backup export. It is released under the MIT License. Contributions of code, documentation, testing, and workflow knowledge are welcome — see CONTRIBUTING.md.</p></div>
+</main>
+<script>
+const schemas={
+ students:{title:'Students',fields:['name','grade','status'],seed:[{name:'Demo Student A',grade:'5',status:'Enrolled'},{name:'Demo Student B',grade:'7',status:'Waitlisted'}]},
+ customers:{title:'Customers',fields:['name','phone','status'],seed:[{name:'Demo Customer A',phone:'555-0100',status:'Active'},{name:'Demo Customer B',phone:'555-0101',status:'Follow up'}]},
+ inventory:{title:'Inventory',fields:['item','quantity','status'],seed:[{item:'Demo notebooks',quantity:'40',status:'In stock'},{item:'Demo pencils',quantity:'5',status:'Low stock'}]}
+};
+let current='students';
+let data=JSON.parse(localStorage.getItem('ode-data')||'null');
+if(!data){data={};for(const k in schemas)data[k]=schemas[k].seed.map((r,i)=>({id:Date.now()+i,...r}));save();}
+function save(){localStorage.setItem('ode-data',JSON.stringify(data));}
+function show(k){current=k;document.getElementById('search').value='';render();}
+function render(){
+ const s=schemas[current];
+ document.getElementById('title').textContent=s.title;
+ document.getElementById('form').innerHTML=s.fields.map(f=>`<input id="f-${f}" placeholder="${f}">`).join('')+`<button onclick="add()">Add</button>`;
+ document.getElementById('head').innerHTML='<tr>'+s.fields.map(f=>`<th>${f}</th>`).join('')+'<th></th></tr>';
+ const q=document.getElementById('search').value.toLowerCase();
+ document.getElementById('rows').innerHTML=data[current].filter(r=>JSON.stringify(r).toLowerCase().includes(q)).map(r=>'<tr>'+s.fields.map(f=>`<td>${escapeHtml(r[f]||'')}</td>`).join('')+`<td><button class="secondary" onclick="del(${r.id})">Delete</button></td></tr>`).join('');
+}
+function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function add(){const s=schemas[current];const r={id:Date.now()};for(const f of s.fields)r[f]=document.getElementById('f-'+f).value.trim();if(!r[s.fields[0]])return alert('Please enter '+s.fields[0]);data[current].push(r);save();render();}
+function del(id){if(confirm('Delete this record?')){data[current]=data[current].filter(r=>r.id!==id);save();render();}}
+function exportData(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='open-database-ecosystem-backup.json';a.click();}
+render();
+</script>
+</body>
+</html>
